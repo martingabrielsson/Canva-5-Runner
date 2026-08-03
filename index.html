@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canva 5 · Consistency Board</title>
+<style>
+  :root {
+    --bg-deep: #0e2317;
+    --bg: #143024;
+    --surface: #1c4230;
+    --surface-2: #23513b;
+    --surface-3: #2b6046;
+    --line: rgba(215,177,132,0.18);
+    --line-strong: rgba(215,177,132,0.34);
+    --cream: #f3ecdc;
+    --muted: #a3bda6;
+    --tan: #d7b184;
+    --tan-deep: #b98a56;
+    --sage: #93b96a;
+
+    /* marks — retuned to the botanical palette */
+    --green: #5cb87a;
+    --yellow: #e3aa46;
+    --red: #d4674a;
+    --black: #10130f;
+    --pink: #d98fa3;
+
+    /* unmarked days — two tiers, same green family so they read as close cousins
+       rather than opposites, but still tellable apart at a glance: weekdays are a
+       muted sage, weekends a deeper forest shade beneath the surface. No day gets
+       a third, separate treatment — a public holiday is just whichever of the two
+       it falls on. */
+    --weekday: #4a7a5e;        /* muted sage — close to the weekend tone, still distinct */
+    --weekday-future: #3f6b52;
+    --weekend: #16321f;        /* recedes below the surface */
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background:
+      radial-gradient(1200px 600px at 12% -5%, #1d4530 0%, rgba(29,69,48,0) 60%),
+      radial-gradient(900px 500px at 95% 10%, #27553c 0%, rgba(39,85,60,0) 55%),
+      var(--bg-deep);
+    background-attachment: fixed;
+  }
+  body {
+    padding: 26px 18px 56px 18px;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--cream);
+  }
+
+  #board-root {
+    max-width: 1500px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  #board-root * { box-sizing: border-box; }
+  .mono { font-family: 'IBM Plex Mono', 'SF Mono', 'Courier New', monospace; }
+
+  /* ---- Hero header ---- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(700px 320px at 88% 120%, rgba(147,185,106,0.22) 0%, rgba(147,185,106,0) 60%),
+      linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 55%, #1a3d2c 100%);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 30px 34px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 20px 46px rgba(6,20,12,0.42);
+  }
+  /* soft leaf-like arcs, echoing the reference's layered foliage */
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -90px; bottom: -140px;
+    width: 340px; height: 340px;
+    border-radius: 48% 52% 44% 56% / 52% 44% 56% 48%;
+    background: linear-gradient(140deg, rgba(215,177,132,0.16), rgba(147,185,106,0.05));
+    pointer-events: none;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .wordmark {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .wordmark span { color: var(--tan); }
+  .tagline {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 9px;
+    letter-spacing: 0.02em;
+  }
+  .hero-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--tan);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: rgba(215,177,132,0.07);
+    white-space: nowrap;
+  }
+  .hero-pill strong { color: var(--cream); font-weight: 600; }
+
+  /* ---- Key panel (the reference's icon-column band) ---- */
+  .key-panel {
+    background: linear-gradient(160deg, rgba(43,96,70,0.92), rgba(24,58,42,0.92));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px 26px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 8px 26px;
+    box-shadow: 0 16px 38px rgba(6,20,12,0.32);
+  }
+  .key { padding: 6px 0; }
+  .key .swatch {
+    display: block;
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(0,0,0,0.18);
+  }
+  .key .swatch.g { background: var(--green); }
+  .key .swatch.y { background: var(--yellow); }
+  .key .swatch.r { background: var(--red); }
+  .key .swatch.b { background: var(--black); border-color: rgba(243,236,220,0.34); }
+  .key .swatch.p { background: var(--pink); }
+  .key .swatch.d { background: var(--weekday); }
+  .key .swatch.w { background: var(--weekend); border-color: rgba(243,236,220,0.16); }
+  .key-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--cream);
+    margin-bottom: 5px;
+  }
+  .key-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ---- Bars / controls ---- */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(28,66,48,0.7);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .bar label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .bar input[type="date"] {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    color-scheme: dark;
+  }
+  .btn {
+    background: rgba(215,177,132,0.1);
+    border: 1px solid var(--line-strong);
+    color: var(--tan);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    padding: 7px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .btn:hover { background: rgba(215,177,132,0.22); color: var(--cream); }
+  .btn.ghost { color: var(--muted); border-color: var(--line); background: transparent; }
+  .btn.ghost:hover { color: var(--cream); border-color: var(--line-strong); }
+  .btn.solid {
+    background: var(--tan);
+    border-color: var(--tan);
+    color: #2c1e11;
+    font-size: 11px;
+    padding: 10px 24px;
+  }
+  .btn.solid:hover { background: #e5c69c; color: #2c1e11; }
+  .btn.danger { color: #eda58f; border-color: rgba(212,103,74,0.5); background: rgba(212,103,74,0.12); }
+  .btn.danger:hover { background: rgba(212,103,74,0.28); color: #ffe4d9; }
+  .bar-note {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--sage);
+  }
+  .status.error { color: #eda58f; }
+
+  /* ---- Stat cards ---- */
+  .stat-row {
+    display: grid;
+    /* auto-fit collapses the spare tracks, so the six cards sit in one row on a wide
+       screen and wrap by themselves as it narrows — no breakpoint to keep in sync */
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: linear-gradient(155deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px 18px 18px;
+    box-shadow: 0 12px 28px rgba(6,20,12,0.28);
+  }
+  /* the reference highlights one card in tan — consistency is the one that matters */
+  .stat-card.feature {
+    background: linear-gradient(155deg, #d7b184, #c1946a);
+    border-color: rgba(255,255,255,0.25);
+  }
+  .stat-card.feature .stat-label { color: #5c3f24; }
+  .stat-card.feature .stat-value { color: #2c1e11; }
+  .stat-card.feature .stat-sub { color: #6b4a2b; }
+  .stat-card.feature .ticks div { background: rgba(92,63,36,0.3); }
+  .stat-card.feature .ticks div:nth-child(3n) { background: rgba(92,63,36,0.6); }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 2px;
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+  .ticks div { width: 1px; height: 5px; background: rgba(215,177,132,0.28); }
+  .ticks div:nth-child(3n) { height: 8px; background: var(--tan); }
+  .stat-label {
+    font-size: 9.5px;
+    letter-spacing: 0.11em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+  .stat-value.positive { color: var(--green); }
+  .stat-value.negative { color: var(--red); }
+  .stat-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ---- Readout + comment ---- */
+  .readout {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--cream);
+    background: rgba(28,66,48,0.7);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 18px;
+    margin-bottom: 14px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    letter-spacing: 0.03em;
+    flex-wrap: wrap;
+  }
+  .readout .placeholder { color: var(--muted); letter-spacing: 0.09em; }
+  .readout .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--weekday);
+    border: 1px solid rgba(0,0,0,0.2);
+    flex: none;
+  }
+  .readout .dot.g { background: var(--green); }
+  .readout .dot.y { background: var(--yellow); }
+  .readout .dot.r { background: var(--red); }
+  .readout .dot.b { background: var(--black); border-color: rgba(243,236,220,0.4); }
+  .readout .dot.p { background: var(--pink); }
+  .readout .sep { color: rgba(215,177,132,0.4); }
+  .readout .muted { color: var(--muted); }
+
+  .comment {
+    background: linear-gradient(155deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+  }
+  .comment .placeholder {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .comment-label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    color: var(--tan);
+    font-weight: 700;
+    margin-bottom: 9px;
+  }
+  .comment textarea {
+    width: 100%;
+    min-height: 62px;
+    background: rgba(10,28,18,0.5);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding: 10px 12px;
+    border-radius: 12px;
+    resize: vertical;
+  }
+  .comment textarea::placeholder { color: rgba(163,189,166,0.6); }
+  .comment textarea:focus { outline: none; border-color: var(--line-strong); }
+
+  /* ---- The board ---- */
+  .board {
+    --cell: 20px;
+    --gap: 3px;
+  }
+  .board.dense-s { --cell: 14px; --gap: 2px; }
+  .board.dense-l { --cell: 28px; --gap: 4px; }
+
+  .board-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 18px 40px rgba(6,20,12,0.34);
+  }
+  .board-grid {
+    display: grid;
+    /* JS narrows this to a whole number of weeks so every column is a fixed weekday
+       and the weekend stripes stay vertical; this is the pre-script fallback */
+    grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+    gap: var(--gap);
+    touch-action: manipulation;
+  }
+  .board-cell {
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba(0,0,0,0.14);
+    border-radius: 4px;
+    /* default = an unmarked weekday: muted sage, a shade lighter than the weekend tone */
+    background: var(--weekday);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease;
+    touch-action: manipulation; /* a real double-tap shouldn't also trigger browser zoom */
+  }
+  .board-cell.future { background: var(--weekday-future); }
+  /* Weekends sink below the surface instead of rising off it. The tint applies
+     only while unmarked — a marked day always takes its full colour, so nothing
+     here excludes a day or hides a mark. */
+  .board-cell.weekend:not([data-mark]) { background: var(--weekend); border-color: rgba(243,236,220,0.09); }
+  .board-cell[data-mark="g"] { background: var(--green); border-color: rgba(0,0,0,0.18); }
+  .board-cell[data-mark="y"] { background: var(--yellow); border-color: rgba(0,0,0,0.18); }
+  .board-cell[data-mark="r"] { background: var(--red); border-color: rgba(0,0,0,0.18); }
+  .board-cell[data-mark="b"] { background: var(--black); border-color: rgba(243,236,220,0.3); }
+  .board-cell[data-mark="p"] { background: var(--pink); border-color: rgba(0,0,0,0.18); }
+  .board-cell:hover { transform: scale(1.3); z-index: 3; border-color: var(--tan); }
+  .board-cell.today { border-color: var(--tan); border-width: 2px; }
+  /* month / quarter / year ticks — inset bar stays visible over any fill */
+  .board-cell.month-start { box-shadow: inset 2px 0 0 rgba(10,25,16,0.5); }
+  .board-cell.quarter-start { box-shadow: inset 3px 0 0 rgba(10,25,16,0.85); }
+  .board-cell.year-start { box-shadow: inset 3px 0 0 var(--tan); }
+  /* .selected is a class we manage ourselves, so the border survives even after
+     real focus moves into the comment textarea — :focus alone would vanish then. */
+  .board-cell:focus, .board-cell.selected { outline: 2px solid var(--tan); outline-offset: 1px; z-index: 4; }
+  .board-cell.flash { animation: board-flash 0.9s ease-out 2; }
+  .board-cell.has-comment::after {
+    content: '';
+    position: absolute;
+    top: 1px; right: 1px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--tan);
+    border: 1px solid rgba(10,25,16,0.55);
+  }
+  @keyframes board-flash {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(215,177,132,0); }
+    50% { box-shadow: 0 0 0 4px rgba(215,177,132,0.75); }
+  }
+
+  /* ---- Sections ---- */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--tan);
+    margin: 28px 0 13px 0;
+  }
+  .section-hint {
+    color: var(--muted);
+    letter-spacing: 0;
+    font-size: 10px;
+    text-transform: none;
+    font-weight: 400;
+  }
+  .footnote {
+    margin-top: 20px;
+    font-size: 10.5px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.8;
+  }
+  textarea.fallback {
+    width: 100%;
+    min-height: 140px;
+    background: rgba(10,28,18,0.5);
+    border: 1px solid var(--line);
+    color: var(--cream);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 12px;
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 720px) {
+    body { padding: 16px 12px 40px 12px; }
+    .hero { padding: 22px 20px; border-radius: 20px; }
+    .wordmark { font-size: 24px; }
+    .key-panel { padding: 16px 18px; }
+    .board-panel { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="board-root"></div>
+<script>
+(function() {
+  const root = document.getElementById('board-root');
+
+  /* ---------- storage ---------- */
+
+  const MARKS_KEY = 'canva:board:marks';
+  const COMMENTS_KEY = 'canva:board:comments';
+  const PREFS_KEY = 'canva:board:prefs';
+  const BACKUP_APP = 'canva-board';
+  const BACKUP_VERSION = 1;
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw !== null ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      return false; // e.g. quota exceeded, or localStorage unavailable (private mode)
+    }
+  }
+
+  /* ---------- state ---------- */
+
+  let marks = {};      // sparse: { 'YYYY-MM-DD': 'g' | 'y' | 'r' | 'b' }
+  let comments = {};   // sparse: { 'YYYY-MM-DD': 'free text' }
+  let prefs = null;
+  let status = { msg: '', error: false };
+  let focusedDate = null;
+  let flashDate = null;
+  let clearArmed = false;
+  let exportFallback = null;
+
+  const BOARD_START = '2026-08-01';
+  const BOARD_END = '2031-07-31';
+  const BOARD_EXPECTED_DAYS = 1826; // guard: a regression in the date walk shows up here
+  const CYCLE = ['g', 'y', 'r', 'b', 'p'];
+  const LABELS = { g: 'Good run', y: 'Ran today', r: "Didn't run", b: "Couldn't run — out of my control", p: 'Intentional break day' };
+  // Black counts as a miss everywhere red does — it drags down consistency and
+  // breaks a streak the same way. Green and yellow both extend a streak (showing
+  // up counts, not just a top-tier run). Pink is the one truly neutral mark — a
+  // break taken on purpose is stepped over, neither extending nor breaking it,
+  // and it sits outside the consistency percentage entirely.
+  const STREAK_EXTEND = ['g', 'y'];
+  const STREAK_NEUTRAL = ['p'];
+  const WD_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MO_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function defaultPrefs() {
+    return { density: 'm' };
+  }
+
+  /* ---------- dates ----------
+     All arithmetic is done in UTC so daylight-saving shifts can never move a date. */
+
+  function utcFromISO(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+  }
+  function isoFromUTC(dt) {
+    return dt.toISOString().slice(0, 10);
+  }
+  function addDaysUTC(dt, n) {
+    return new Date(dt.getTime() + n * 86400000);
+  }
+  function todayLocalStr() {
+    return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });
+  }
+
+  // Every calendar day in the range — weekends included, nothing skipped.
+  function allDaysInRange(startISO, endISO) {
+    const end = utcFromISO(endISO);
+    const out = [];
+    for (let dt = utcFromISO(startISO); dt <= end; dt = addDaysUTC(dt, 1)) {
+      out.push(isoFromUTC(dt));
+    }
+    return out;
+  }
+
+  let daysCache = null;
+  function boardDays() {
+    if (!daysCache) daysCache = allDaysInRange(BOARD_START, BOARD_END);
+    return daysCache;
+  }
+
+  function fmtBoardDate(iso) {
+    const dt = utcFromISO(iso);
+    return `${WD_NAMES[dt.getUTCDay()]} ${dt.getUTCDate()} ${MO_NAMES[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+  }
+
+  /* ---------- persistence ---------- */
+
+  function saveMarks() {
+    if (!saveJSON(MARKS_KEY, marks)) {
+      status = { msg: 'Could not save to storage. Marks may not persist.', error: true };
+    }
+  }
+  function saveComments() {
+    if (!saveJSON(COMMENTS_KEY, comments)) {
+      status = { msg: 'Could not save comment to storage. It may not persist.', error: true };
+    }
+  }
+  function savePrefs() {
+    saveJSON(PREFS_KEY, prefs);
+  }
+
+  function load() {
+    marks = loadJSON(MARKS_KEY, {}) || {};
+    comments = loadJSON(COMMENTS_KEY, {}) || {};
+    prefs = { ...defaultPrefs(), ...loadJSON(PREFS_KEY, {}) };
+    const n = boardDays().length;
+    if (n !== BOARD_EXPECTED_DAYS) {
+      status = { msg: `Calendar generated ${n} days, expected ${BOARD_EXPECTED_DAYS}.`, error: true };
+    }
+  }
+
+  /* ---------- export / import ---------- */
+
+  function buildBackupPayload() {
+    return {
+      app: BACKUP_APP,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      range: { from: BOARD_START, to: BOARD_END },
+      marks,
+      comments,
+      prefs: prefs || defaultPrefs()
+    };
+  }
+
+  function exportData() {
+    exportFallback = null;
+    const json = JSON.stringify(buildBackupPayload(), null, 2);
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `canva-board-backup-${todayLocalStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      status = { msg: 'Backup downloaded.', error: false };
+    } catch (e) {
+      exportFallback = json;
+      status = { msg: "Could not trigger a download here — copy the backup text below instead.", error: true };
+    }
+    render();
+  }
+
+  function handleBackupFile(file) {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.json')) {
+      status = { msg: 'Please upload a .json backup file.', error: true };
+      render();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      let data;
+      try {
+        data = JSON.parse(reader.result);
+      } catch (e) {
+        status = { msg: 'Could not read that file as a board backup.', error: true };
+        render();
+        return;
+      }
+      if (!data || typeof data !== 'object' || (!data.marks && !data.comments)) {
+        status = { msg: 'That file does not look like a board backup.', error: true };
+        render();
+        return;
+      }
+      if (data.app && data.app !== BACKUP_APP) {
+        status = { msg: `That file is a backup from "${data.app}", not this board.`, error: true };
+        render();
+        return;
+      }
+
+      // Existing entries win, so importing fills gaps without overwriting
+      // judgements made since the export.
+      let added = 0, skipped = 0;
+      if (data.marks && typeof data.marks === 'object') {
+        for (const [date, mark] of Object.entries(data.marks)) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !CYCLE.includes(mark)) continue;
+          if (marks[date]) { skipped++; continue; }
+          marks[date] = mark;
+          added++;
+        }
+        saveMarks();
+      }
+      let cAdded = 0, cSkipped = 0;
+      if (data.comments && typeof data.comments === 'object') {
+        for (const [date, text] of Object.entries(data.comments)) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof text !== 'string' || !text.trim()) continue;
+          if (comments[date]) { cSkipped++; continue; }
+          comments[date] = text;
+          cAdded++;
+        }
+        saveComments();
+      }
+
+      status = {
+        msg: `Import complete. Marks: ${added} added, ${skipped} already set. Comments: ${cAdded} added, ${cSkipped} already set.`,
+        error: false
+      };
+      render();
+    };
+    reader.onerror = () => {
+      status = { msg: 'Could not read that file.', error: true };
+      render();
+    };
+    reader.readAsText(file);
+  }
+
+  function clearBoard() {
+    marks = {};
+    comments = {};
+    focusedDate = null;
+    saveMarks();
+    saveComments();
+    clearArmed = false;
+    status = { msg: 'Board cleared.', error: false };
+    render();
+  }
+
+  /* ---------- stats ---------- */
+
+  function computeStats() {
+    const days = boardDays();
+    const today = todayLocalStr();
+    const counts = { g: 0, y: 0, r: 0, b: 0, p: 0 };
+    let marked = 0;
+    let elapsed = 0;
+    let lastMiss = null;
+    let longest = 0, running = 0;
+
+    for (const d of days) {
+      if (d <= today) elapsed++;
+      const m = marks[d];
+      if (!m) { running = 0; continue; }
+      marked++;
+      counts[m]++;
+      if (STREAK_NEUTRAL.includes(m)) continue; // sitting out neither extends nor breaks a streak
+      if (STREAK_EXTEND.includes(m)) {
+        running++;
+        if (running > longest) longest = running;
+      } else {
+        running = 0;
+        if (m === 'r' || m === 'b') lastMiss = d;
+      }
+    }
+
+    // Current streak: walk back from the most recent marked day. An unmarked day
+    // breaks it, so the number never flatters a board with gaps in it. An
+    // intentional break is stepped over rather than breaking it.
+    let current = 0;
+    let started = false;
+    for (let i = days.length - 1; i >= 0; i--) {
+      const m = marks[days[i]];
+      if (!started) {
+        if (!m) continue;
+        started = true;
+      }
+      if (STREAK_NEUTRAL.includes(m)) continue;
+      if (STREAK_EXTEND.includes(m)) current++;
+      else break;
+    }
+
+    // Black and pink are both fully excluded from consistency — neither a sick day
+    // nor an intentional break counts against you. They still break/step over a
+    // streak differently (see above); this is the consistency percentage only.
+    const ran = counts.g + counts.y + counts.r;
+    return {
+      total: days.length, elapsed, marked, ran, counts, lastMiss,
+      currentStreak: current,
+      longestStreak: longest,
+      unmarkedElapsed: Math.max(elapsed - marked, 0),
+      // Green and yellow both count as showing up — red and black count as 0.
+      consistency: ran ? ((counts.g + counts.y) / ran) * 100 : null
+    };
+  }
+
+  function statCard(ticks, label, value, cls, sub, feature) {
+    return `
+      <div class="stat-card${feature ? ' feature' : ''}">
+        <div class="ticks">${ticks}</div>
+        <div class="stat-label">${label}</div>
+        <div class="stat-value ${cls || ''}">${value}</div>
+        ${sub ? `<div class="stat-sub">${sub}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderStats() {
+    const s = computeStats();
+    const ticks = Array.from({length: 9}).map(() => '<div></div>').join('');
+    return `
+      <div class="stat-row">
+        ${statCard(ticks, 'Elapsed', s.elapsed, '', `${s.total - s.elapsed} of ${s.total} still ahead`)}
+        ${statCard(ticks, 'Marked', s.marked, '', `${s.unmarkedElapsed} elapsed day${s.unmarkedElapsed === 1 ? '' : 's'} blank`)}
+        ${statCard(ticks, 'Ran', s.ran, '', `${s.counts.b} out of my control · ${s.counts.p} intentional break${s.counts.p === 1 ? '' : 's'}`)}
+        ${statCard(ticks, 'Consistency', s.consistency == null ? '—' : `${s.consistency.toFixed(0)}%`, '', `${s.counts.g + s.counts.y} showed up of ${s.ran} ran`, true)}
+        ${statCard(ticks, 'Current streak', s.currentStreak, s.currentStreak > 0 ? 'positive' : '', 'consecutive days showing up')}
+        ${statCard(ticks, 'Longest streak', s.longestStreak, '', s.lastMiss ? `last missed ${s.lastMiss}` : 'no missed days yet')}
+      </div>
+    `;
+  }
+
+  /* ---------- board ---------- */
+
+  // One uninterrupted run — every day, no bands, no breaks.
+  function renderGrid() {
+    const today = todayLocalStr();
+    const cells = boardDays().map((iso, i) => {
+      const dt = utcFromISO(iso);
+      const wd = dt.getUTCDay();
+      const mo = dt.getUTCMonth();
+      const cls = ['board-cell'];
+
+      if (dt.getUTCDate() === 1) {
+        // Inline orientation ticks inside the continuous ribbon — they mark a
+        // boundary without breaking the flow or grouping anything.
+        if (mo === 0) cls.push('year-start');
+        else if (mo % 3 === 0) cls.push('quarter-start');
+        else cls.push('month-start');
+      }
+      if (wd === 0 || wd === 6) cls.push('weekend');
+      if (iso > today) cls.push('future');
+      if (iso === today) cls.push('today');
+      if (iso === flashDate) cls.push('flash');
+      if (comments[iso]) cls.push('has-comment');
+
+      const mark = marks[iso];
+      return `<button type="button" class="${cls.join(' ')}" data-d="${iso}" data-n="${i + 1}"${mark ? ` data-mark="${mark}"` : ''} tabindex="-1"></button>`;
+    }).join('');
+    return `<div class="board-grid">${cells}</div>`;
+  }
+
+  // Wrap the ribbon on a whole number of weeks. The run stays continuous and
+  // ungrouped, but every column becomes a fixed weekday, so the weekend tint forms
+  // clean vertical stripes instead of drifting diagonally with the window width.
+  function applyColumns() {
+    const grid = root.querySelector('.board-grid');
+    const board = root.querySelector('.board');
+    if (!grid || !board) return;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    const cell = parseFloat(getComputedStyle(board).getPropertyValue('--cell')) || 20;
+    const width = grid.clientWidth;
+    const fit = Math.floor((width + gap) / (cell + gap));
+    const weeks = Math.max(1, Math.floor(fit / 7));
+    grid.style.gridTemplateColumns = `repeat(${weeks * 7}, 1fr)`;
+  }
+
+  let resizeBound = false;
+  function bindResize() {
+    if (resizeBound) return;
+    resizeBound = true;
+    let t = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(applyColumns, 120);
+    });
+  }
+
+  function renderCommentInner() {
+    if (!focusedDate) {
+      return `<span class="placeholder">CLICK OR FOCUS A DAY TO ADD A COMMENT</span>`;
+    }
+    const text = comments[focusedDate] || '';
+    return `
+      <label class="comment-label">COMMENT — ${fmtBoardDate(focusedDate)}</label>
+      <textarea id="comment-text" placeholder="What happened this day?">${text.replace(/</g, '&lt;')}</textarea>
+    `;
+  }
+
+  const KEYS = [
+    ['g', 'GOOD RUN', 'Good run today, challenged myself.'],
+    ['y', 'RAN TODAY', 'Got it done, nothing special to say about it.'],
+    ['r', "DIDN'T RUN", "Skipped it. Nothing stopped me but me."],
+    ['b', "COULDN'T RUN — OUT OF MY CONTROL", ''],
+    ['p', 'INTENTIONAL BREAK DAY', 'Day off for the best of my health.']
+  ];
+
+  function render() {
+    const days = boardDays();
+    const density = (prefs && prefs.density) || 'm';
+    const densityBtn = (k, label) => `<button class="btn ${density === k ? '' : 'ghost'}" data-density="${k}">${label}</button>`;
+
+    root.innerHTML = `
+      <div class="hero">
+        <div>
+          <div class="wordmark">CANVA <span>5</span></div>
+          <div class="tagline">Five years of runs, one continuous board.</div>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-pill">${BOARD_START} <strong>→</strong> ${BOARD_END}</div>
+          <div class="hero-pill"><strong>${days.length}</strong> DAYS · ALL INCLUSIVE</div>
+        </div>
+      </div>
+
+      <div class="key-panel">
+        ${KEYS.map(([k, name, desc]) => `
+          <div class="key">
+            <span class="swatch ${k}"></span>
+            <div class="key-name">${name}</div>
+            ${desc ? `<div class="key-desc">${desc}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="board dense-${density}">
+        <div class="bar">
+          <label>JUMP TO <input type="date" id="jump" min="${BOARD_START}" max="${BOARD_END}"></label>
+          <button class="btn" id="today-btn">Today</button>
+          <label style="margin-left:6px;">SIZE</label>
+          ${densityBtn('s', 'S')}${densityBtn('m', 'M')}${densityBtn('l', 'L')}
+          <div class="bar-note">tap selects a day and opens its comment · double-tap or double-click cycles its colour · shift-click or right-click clears instantly · arrows + G/Y/R/B/P set a colour directly from the keyboard</div>
+        </div>
+
+        <div class="readout" id="readout">
+          <span class="placeholder">HOVER A DAY TO READ IT</span>
+        </div>
+
+        <div class="comment" id="comment">${renderCommentInner()}</div>
+
+        <div id="stats">${renderStats()}</div>
+
+        <div class="board-panel" id="canvas">${renderGrid()}</div>
+
+        <div class="section-label">BACKUP <span class="section-hint">— this board saves in this browser only; export a file to keep it safe or move it elsewhere</span></div>
+        <div class="bar">
+          <button class="btn solid" id="export-btn">Export backup</button>
+          <button class="btn" id="import-btn">Import backup</button>
+          <input type="file" id="import-file" accept=".json" style="display:none;">
+          <button class="btn danger" id="clear-btn">${clearArmed ? `Confirm: erase ${Object.keys(marks).length} mark${Object.keys(marks).length === 1 ? '' : 's'} and ${Object.keys(comments).length} comment${Object.keys(comments).length === 1 ? '' : 's'}` : 'Clear board'}</button>
+          ${status.msg ? `<div class="status ${status.error ? 'error' : ''}">${status.msg}</div>` : ''}
+        </div>
+        ${exportFallback ? `<textarea class="fallback" readonly onclick="this.select()">${exportFallback.replace(/</g, '&lt;')}</textarea>` : ''}
+
+        <div class="footnote">
+          Every calendar day from ${BOARD_START} to ${BOARD_END} is on this board — ${days.length} of them, weekends
+          included, all of them markable. Weekdays and weekends share the same muted green, weekdays just a shade
+          lighter, so the two stay close in tone but still tell apart. The run is
+          continuous and ungrouped, but it wraps on a whole number of weeks, so every column is a fixed weekday and the
+          weekends line up. Ticks along the ribbon mark the first of each month, heavier at each quarter, tan at each
+          new year. A single tap only selects a day — its colour only changes on a deliberate double-tap or
+          double-click.
+        </div>
+      </div>
+    `;
+
+    wire();
+  }
+
+  /* ---------- wiring ---------- */
+
+  function wire() {
+    const canvas = root.querySelector('#canvas');
+    if (!canvas) return;
+    const readout = root.querySelector('#readout');
+    const statsEl = root.querySelector('#stats');
+    const commentEl = root.querySelector('#comment');
+    const days = boardDays();
+
+    applyColumns();
+    bindResize();
+
+    function wireCommentTextarea() {
+      const ta = root.querySelector('#comment-text');
+      if (!ta) return;
+      ta.addEventListener('input', () => {
+        const iso = focusedDate;
+        const val = ta.value;
+        if (val.trim()) comments[iso] = val; else delete comments[iso];
+        saveComments();
+        const cellEl = canvas.querySelector(`.board-cell[data-d="${iso}"]`);
+        if (cellEl) cellEl.classList.toggle('has-comment', !!val.trim());
+      });
+    }
+
+    function refreshComment() {
+      if (commentEl) commentEl.innerHTML = renderCommentInner();
+      wireCommentTextarea();
+    }
+    refreshComment();
+
+    // Only the stat row is re-rendered on a mark — rebuilding all 1826 cells
+    // through render() would throw away scroll position and focus on every click.
+    function refreshStats() {
+      if (statsEl) statsEl.innerHTML = renderStats();
+    }
+
+    function describe(el) {
+      const iso = el.dataset.d;
+      const mark = el.dataset.mark;
+      return `
+        <span class="dot ${mark || ''}"></span>
+        <span>${fmtBoardDate(iso)}</span>
+        <span class="sep">·</span>
+        <span class="muted">day ${el.dataset.n} of ${days.length}</span>
+        <span class="sep">·</span>
+        <span>${mark ? LABELS[mark] : 'unmarked'}</span>
+      `;
+    }
+
+    function setMark(el, mark) {
+      const iso = el.dataset.d;
+      if (mark) {
+        marks[iso] = mark;
+        el.dataset.mark = mark;
+      } else {
+        delete marks[iso];
+        delete el.dataset.mark;
+      }
+      saveMarks();
+      refreshStats();
+      if (readout) readout.innerHTML = describe(el);
+    }
+
+    function cycle(el) {
+      const at = CYCLE.indexOf(el.dataset.mark || '');
+      setMark(el, CYCLE[at + 1] || '');
+    }
+
+    let cursor = null;
+    function focusCell(el) {
+      if (!el) return;
+      if (cursor) { cursor.tabIndex = -1; cursor.classList.remove('selected'); }
+      cursor = el;
+      el.tabIndex = 0;
+      el.classList.add('selected');
+      el.focus({ preventScroll: false });
+      if (readout) readout.innerHTML = describe(el);
+      if (focusedDate !== el.dataset.d) {
+        focusedDate = el.dataset.d;
+        refreshComment();
+      }
+    }
+
+    canvas.addEventListener('mouseover', e => {
+      const el = e.target.closest('.board-cell');
+      if (!el || !readout) return;
+      if (!el.title) {
+        el.title = `${fmtBoardDate(el.dataset.d)} · day ${el.dataset.n} of ${days.length}`;
+      }
+      readout.innerHTML = describe(el);
+    });
+
+    // A single tap only selects (border + comment box) — it never touches the
+    // colour. Changing the colour needs a second rapid tap on the SAME cell,
+    // tracked here rather than relying on the browser's native dblclick (whose
+    // timing differs across devices and doesn't fire identically for touch).
+    let lastTapEl = null, lastTapTime = 0;
+    const DOUBLE_TAP_MS = 400;
+
+    canvas.addEventListener('click', e => {
+      const el = e.target.closest('.board-cell');
+      if (!el) return;
+      if (e.shiftKey) { focusCell(el); setMark(el, ''); lastTapEl = null; return; }
+
+      const now = Date.now();
+      const isDoubleTap = lastTapEl === el && (now - lastTapTime) < DOUBLE_TAP_MS;
+      focusCell(el); // every tap selects immediately, no delay
+      if (isDoubleTap) {
+        cycle(el);
+        lastTapEl = null; // the pair is consumed; the next tap starts a fresh one
+      } else {
+        lastTapEl = el;
+        lastTapTime = now;
+      }
+    });
+
+    canvas.addEventListener('contextmenu', e => {
+      const el = e.target.closest('.board-cell');
+      if (!el) return;
+      e.preventDefault();
+      lastTapEl = null;
+      focusCell(el);
+      setMark(el, '');
+    });
+
+    canvas.addEventListener('keydown', e => {
+      const el = e.target.closest('.board-cell');
+      if (!el) return;
+      const key = e.key.toLowerCase();
+      if (key === 'g' || key === 'y' || key === 'r' || key === 'b' || key === 'p') { e.preventDefault(); setMark(el, key); return; }
+      if (key === 'n') { e.preventDefault(); setMark(el, 'b'); return; } // n for "no run"
+      if (key === '0' || key === 'delete' || key === 'backspace') { e.preventDefault(); setMark(el, ''); return; }
+      if (key === ' ' || key === 'enter') { e.preventDefault(); cycle(el); return; }
+
+      const all = [...canvas.querySelectorAll('.board-cell')];
+      const at = all.indexOf(el);
+      const perRow = getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length;
+      let next = null;
+      if (e.key === 'ArrowRight') next = all[at + 1];
+      else if (e.key === 'ArrowLeft') next = all[at - 1];
+      else if (e.key === 'ArrowDown') next = all[at + perRow] || all[all.length - 1];
+      else if (e.key === 'ArrowUp') next = all[at - perRow] || all[0];
+      else if (e.key === 'Home') next = all[0];
+      else if (e.key === 'End') next = all[all.length - 1];
+      if (next) { e.preventDefault(); focusCell(next); }
+    });
+
+    function jumpTo(iso) {
+      if (!iso) return;
+      const target = days.find(d => d >= iso) || days[days.length - 1];
+      const el = canvas.querySelector(`.board-cell[data-d="${target}"]`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1900);
+      focusCell(el);
+    }
+
+    const jump = root.querySelector('#jump');
+    if (jump) jump.addEventListener('change', () => jumpTo(jump.value));
+    const todayBtn = root.querySelector('#today-btn');
+    if (todayBtn) todayBtn.addEventListener('click', () => jumpTo(todayLocalStr()));
+
+    root.querySelectorAll('[data-density]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        prefs.density = btn.dataset.density;
+        savePrefs();
+        render();
+      });
+    });
+
+    const exportBtn = root.querySelector('#export-btn');
+    if (exportBtn) exportBtn.addEventListener('click', exportData);
+
+    const importBtn = root.querySelector('#import-btn');
+    const importFile = root.querySelector('#import-file');
+    if (importBtn && importFile) {
+      importBtn.addEventListener('click', () => importFile.click());
+      importFile.addEventListener('change', e => {
+        if (e.target.files.length) handleBackupFile(e.target.files[0]);
+      });
+    }
+
+    const clearBtn = root.querySelector('#clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (clearArmed) clearBoard();
+        else { clearArmed = true; render(); }
+      });
+    }
+
+    // Make one cell tab-reachable so the grid is a single stop in the tab order.
+    const start = canvas.querySelector(`.board-cell[data-d="${days.find(d => d >= todayLocalStr()) || days[0]}"]`) || canvas.querySelector('.board-cell');
+    if (start) { start.tabIndex = 0; cursor = start; }
+
+    if (flashDate) {
+      const el = canvas.querySelector(`.board-cell[data-d="${flashDate}"]`);
+      if (el) el.scrollIntoView({ behavior: 'auto', block: 'center' });
+      flashDate = null;
+    }
+  }
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
