@@ -319,6 +319,7 @@
   .readout .dot.p { background: var(--pink); }
   .readout .sep { color: rgba(215,177,132,0.4); }
   .readout .muted { color: var(--muted); }
+  .readout .future-note { color: var(--tan); }
 
   .comment {
     background: linear-gradient(155deg, var(--surface-2), var(--surface));
@@ -718,12 +719,16 @@
     const counts = { g: 0, y: 0, r: 0, b: 0, p: 0 };
     let marked = 0;
     let elapsed = 0;
+    let ran = 0; // green or yellow, counted only among days that have actually elapsed
     let lastMiss = null;
     let longest = 0, running = 0;
 
     for (const d of days) {
-      if (d <= today) elapsed++;
       const m = marks[d];
+      if (d <= today) {
+        elapsed++;
+        if (m === 'g' || m === 'y') ran++;
+      }
       if (!m) { running = 0; continue; }
       marked++;
       counts[m]++;
@@ -753,17 +758,15 @@
       else break;
     }
 
-    // Black and pink are both fully excluded from consistency — neither a sick day
-    // nor an intentional break counts against you. They still break/step over a
-    // streak differently (see above); this is the consistency percentage only.
-    const ran = counts.g + counts.y + counts.r;
     return {
       total: days.length, elapsed, marked, ran, counts, lastMiss,
       currentStreak: current,
       longestStreak: longest,
       unmarkedElapsed: Math.max(elapsed - marked, 0),
-      // Green and yellow both count as showing up — red and black count as 0.
-      consistency: ran ? ((counts.g + counts.y) / ran) * 100 : null
+      // Consistency is how much of the time that's passed you've actually run —
+      // red, black and pink all stay out of the numerator, and the denominator is
+      // every elapsed day since the board started, marked or not.
+      consistency: elapsed ? (ran / elapsed) * 100 : null
     };
   }
 
@@ -785,8 +788,8 @@
       <div class="stat-row">
         ${statCard(ticks, 'Elapsed', s.elapsed, '', `${s.total - s.elapsed} of ${s.total} still ahead`)}
         ${statCard(ticks, 'Marked', s.marked, '', `${s.unmarkedElapsed} elapsed day${s.unmarkedElapsed === 1 ? '' : 's'} blank`)}
-        ${statCard(ticks, 'Ran', s.ran, '', `${s.counts.b} out of my control · ${s.counts.p} intentional break${s.counts.p === 1 ? '' : 's'}`)}
-        ${statCard(ticks, 'Consistency', s.consistency == null ? '—' : `${s.consistency.toFixed(0)}%`, '', `${s.counts.g + s.counts.y} showed up of ${s.ran} ran`, true)}
+        ${statCard(ticks, 'Ran', s.ran, '', `${s.counts.r} didn't run · ${s.counts.b} out of my control · ${s.counts.p} intentional break${s.counts.p === 1 ? '' : 's'}`)}
+        ${statCard(ticks, 'Consistency', s.consistency == null ? '—' : `${s.consistency.toFixed(0)}%`, '', `${s.ran} run of ${s.elapsed} elapsed day${s.elapsed === 1 ? '' : 's'} since Aug 1, 2026`, true)}
         ${statCard(ticks, 'Current streak', s.currentStreak, s.currentStreak > 0 ? 'positive' : '', 'consecutive days showing up')}
         ${statCard(ticks, 'Longest streak', s.longestStreak, '', s.lastMiss ? `last missed ${s.lastMiss}` : 'no missed days yet')}
       </div>
@@ -931,7 +934,9 @@
           continuous and ungrouped, but it wraps on a whole number of weeks, so every column is a fixed weekday and the
           weekends line up. Ticks along the ribbon mark the first of each month, heavier at each quarter, tan at each
           new year. A single tap only selects a day — its colour only changes on a deliberate double-tap or
-          double-click.
+          double-click. Marking a day ahead of today is allowed (handy for planning a break in advance), but Ran and
+          Consistency only ever look at days up to and including today — a future mark won't move either number until
+          that day actually arrives.
         </div>
       </div>
     `;
@@ -980,6 +985,7 @@
     function describe(el) {
       const iso = el.dataset.d;
       const mark = el.dataset.mark;
+      const isFuture = el.classList.contains('future');
       return `
         <span class="dot ${mark || ''}"></span>
         <span>${fmtBoardDate(iso)}</span>
@@ -987,6 +993,7 @@
         <span class="muted">day ${el.dataset.n} of ${days.length}</span>
         <span class="sep">·</span>
         <span>${mark ? LABELS[mark] : 'unmarked'}</span>
+        ${isFuture ? `<span class="sep">·</span><span class="future-note">hasn't happened yet — won't count toward Ran or Consistency until this day arrives</span>` : ''}
       `;
     }
 
